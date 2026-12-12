@@ -32,9 +32,34 @@ on signin(workspace, profileName)
             delay 1
             execute javascript "document.evaluate('//div[text()=\"" & workspace & "\"]', document).iterateNext().click();"
             delay 1
+            -- Capture handoff URLs even across the redirect navigation that follows.
+            execute javascript "(function(){if(window.__slackoff_hooked)return; window.__slackoff_hooked=true; window.__slackoff_urls=[]; window.open=function(u){if(u)window.__slackoff_urls.push(String(u)); return null;};})()"
             execute javascript "document.querySelectorAll('[data-qa=\"ssb_multi_select_open_workspaces\"]')[0].click();"
         end tell
+        -- The open-workspaces click usually navigates; race to hook window.open on the new page
+        -- before Slack's onload popup runs, then open any captured/found handoff URL ourselves.
+        set launchURL to ""
+        repeat 25 times
+            delay 0.1
+            try
+                tell active tab of front window
+                    execute javascript "(function(){if(window.__slackoff_hooked)return; window.__slackoff_hooked=true; window.__slackoff_urls=[]; window.open=function(u){if(u)window.__slackoff_urls.push(String(u)); return null;};})()"
+                    set launchURL to execute javascript "(function(){function pick(urls){for(var i=0;i<urls.length;i++){var u=urls[i]; if(!u)continue; u=String(u); if(u.indexOf('slack://')===0)return u; if(u.indexOf('z-app-')!==-1)return u;} return '';} var urls=(window.__slackoff_urls||[]).slice(); document.querySelectorAll('a[href]').forEach(function(a){urls.push(a.href);}); var html=document.documentElement?document.documentElement.innerHTML:''; (html.match(/slack:\\/\\/[^\\\"'\\s<>]+/g)||[]).forEach(function(u){urls.push(u);}); (html.match(/https?:\\/\\/[^\\\"'\\s<>]*z-app-[^\\\"'\\s<>]*/g)||[]).forEach(function(u){urls.push(u);}); (html.match(/\\/z-app-[^\\\"'\\s<>]+/g)||[]).forEach(function(u){urls.push((location.origin||'')+u);}); return pick(urls);})()"
+                end tell
+                if launchURL is not missing value and launchURL is not "" then
+                    exit repeat
+                end if
+            end try
+        end repeat
+        if launchURL is not missing value and launchURL is not "" then
+            if launchURL starts with "slack://" then
+                do shell script "open " & quoted form of launchURL
+            else
+                set URL of active tab of front window to launchURL
+            end if
+        end if
     end tell
+    return true
 end signin
 
 on signout(workspace)

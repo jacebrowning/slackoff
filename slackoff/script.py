@@ -4,13 +4,13 @@ import applescript
 import log
 
 
-def call(
+def run(
     path: Path,
     signature: str,
     replacements: dict | None = None,
     *,
     show_error: bool = True,
-) -> bool:
+) -> tuple[int, str]:
     functions = path.read_text("utf-8")
 
     if replacements is None:
@@ -32,4 +32,15 @@ def call(
             message = result.err.split("error:")[-1].strip()
             log.error(message)
 
-    return result.code == 0 and "missing value" not in result.out
+    return result.code, result.out or ""
+
+
+def call(
+    path: Path,
+    signature: str,
+    replacements: dict | None = None,
+    *,
+    show_error: bool = True,
+) -> bool:
+    code, output = run(path, signature, replacements, show_error=show_error)
+    return code == 0 and "missing value" not in output

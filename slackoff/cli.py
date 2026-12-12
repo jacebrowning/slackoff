@@ -128,29 +128,47 @@ def attempt_signin(workspace: str, profile: str | None = None) -> bool:
         raise ValueError(
             "--profile is only supported when Chrome is the default browser"
         )
-    if not slack.signin(workspace, profile=profile):
-        message = f"Click 'Open' to sign in to {workspace}"
+    # Synthetic AppleScript clicks are not trusted user gestures, so Chrome
+    # blocks Slack's window.open() unless pop-ups are already allowed.
+    browser.allow_slack_popups(profile)
+    slack.signin(workspace, profile=profile)
 
-        if not slack.ready(workspace):
-            pync.notify(message, title="Slackoff")
-            click.echo(message + "...")
+    if not slack.ready(workspace):
+        click.echo(f"Opening {workspace} in Slack...")
 
-        deadline = time.monotonic() + 60
+        started = time.monotonic()
+        deadline = started + 60
+        notified = False
+        last_assist = 0.0
         with suppress(KeyboardInterrupt):
             while not slack.ready(workspace):
-                if time.monotonic() >= deadline:
+                now = time.monotonic()
+                if now >= deadline:
                     click.echo(
                         f"Timed out after 60s waiting for workspace: {workspace}",
                         err=True,
                     )
                     browser.close()
                     return False
+                # UI tree walks are expensive; don't run them every poll.
+                if now - last_assist >= 2.5:
+                    browser.assist_launch()
+                    last_assist = now
+                # Fall back to a manual prompt if automation hasn't worked yet.
+                if not notified and now >= started + 10:
+                    message = (
+                        f"In Chrome, click the pop-up blocked icon → "
+                        f"Always allow from app.slack.com → Done, then retry "
+                        f"sign-in for {workspace}"
+                    )
+                    pync.notify(message, title="Slackoff")
+                    click.echo(message + "...")
+                    notified = True
                 log.debug(f"Waiting for workspace: {workspace}")
                 time.sleep(1)
             click.echo(f"Signed in to of {workspace}")
 
-        browser.close()
-
+    browser.close()
     settings.activate(workspace, profile)
     return True
 
@@ -159,8 +177,7 @@ def attempt_signout(workspace) -> bool:
     if slack.signout(workspace):
         click.echo(f"Signed out of {workspace}")
         settings.deactivate(workspace)
-        log.debug("Waiting for extra browser tabs")
-        time.sleep(10)
+        log.debug("Closing leftover browser tabs")
         browser.close()
         return True
 

@@ -14,3 +14,23 @@ def describe_detect():
 def describe_close():
     def it_handles_unknown_browsers(expect):
         expect(browser.close("Foobar")) == False
+
+
+def describe_click_open():
+    def it_handles_unknown_browsers(expect):
+        expect(browser.click_open("Foobar")) == ""
+
+
+def describe_open_launch_url():
+    def it_handles_unknown_browsers(expect):
+        expect(browser.open_launch_url("Foobar")) == False
+
+
+def describe_assist_launch():
+    def it_handles_unknown_browsers(expect):
+        expect(browser.assist_launch("Foobar")) == False
+
+
+def describe_allow_slack_popups():
+    def it_returns_bool(expect):
+        expect(isinstance(browser.allow_slack_popups("missing-profile"), bool)) == True
