@@ -1,9 +1,5 @@
 on close()
     tell application "Google Chrome"
-        -- Legacy title matches from older Slack SSO pages.
-        close every tab of window 1 whose title is equal to "Login | Slack"
-        close every tab of window 1 whose title is equal to "Redirecting… | Slack"
-        -- Current SSO / desktop-handoff URLs (titles vary by workspace).
         repeat with w in windows
             try
                 close (every tab of w whose URL contains "slack.com/ssb/")

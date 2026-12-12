@@ -128,9 +128,6 @@ def attempt_signin(workspace: str, profile: str | None = None) -> bool:
         raise ValueError(
             "--profile is only supported when Chrome is the default browser"
         )
-    # Synthetic AppleScript clicks are not trusted user gestures, so Chrome
-    # blocks Slack's window.open() unless pop-ups are already allowed.
-    browser.allow_slack_popups(profile)
     slack.signin(workspace, profile=profile)
 
     if not slack.ready(workspace):
@@ -166,7 +163,7 @@ def attempt_signin(workspace: str, profile: str | None = None) -> bool:
                     notified = True
                 log.debug(f"Waiting for workspace: {workspace}")
                 time.sleep(1)
-            click.echo(f"Signed in to of {workspace}")
+            click.echo(f"Signed in to {workspace}")
 
     browser.close()
     settings.activate(workspace, profile)

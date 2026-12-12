@@ -25,7 +25,7 @@ on signin(workspace, profileName)
             click menu item "Sign in to Another Workspace…" of menu 1 of menu item "Workspace" of menu 1 of menu bar item "File" of menu bar 1
         end tell
     end tell
-    delay 3
+    delay 1
     tell application "Google Chrome" to activate
     tell application "Google Chrome"
         tell active tab of front window
@@ -73,7 +73,6 @@ on signout(workspace)
     tell application "Google Chrome"
         close every tab of window 1 whose title is equal to closeTab
     end tell
-    delay 3
     tell application "Slack" to activate
 end signout
 
