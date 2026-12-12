@@ -53,9 +53,7 @@ def click_open(name: str = "") -> str:
     Returns one of: "open", "link", "allowed", or "".
     """
     replacements = {DEFAULT: name or detect()}
-    code, output = script.run(
-        FUNCTIONS, "clickOpen()", replacements, show_error=False
-    )
+    code, output = script.run(FUNCTIONS, "clickOpen()", replacements, show_error=False)
     if code != 0:
         return ""
     value = output.strip().strip('"')

@@ -76,7 +76,8 @@ def main(
     explicit = bool(workspace)
     workspace = get_workspace(workspace)
 
-    if not (signin or signout) and not slack.activate():
+    if not slack.activate():
+        click.echo("Unable to open Slack", err=True)
         sys.exit(1)
 
     if signin:

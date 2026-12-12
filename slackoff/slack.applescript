@@ -1,10 +1,21 @@
 on activate()
-    tell application "System Events"
-        tell its process "Slack"
-            click menu item "Switch to Channel" of menu 1 of menu bar item "Go" of menu bar 1
-        end tell
-    end tell
     tell application "Slack" to activate
+    -- Wait for a cold launch before touching the menu bar.
+    repeat 40 times
+        try
+            tell application "System Events"
+                tell process "Slack"
+                    if exists menu bar item "Go" of menu bar 1 then
+                        click menu item "Switch to Channel" of menu 1 of menu bar item "Go" of menu bar 1
+                        tell application "Slack" to activate
+                        return true
+                    end if
+                end tell
+            end tell
+        end try
+        delay 0.25
+    end repeat
+    error "Slack did not become ready"
 end activate
 
 on ready(workspace)
