@@ -15,7 +15,7 @@ Slackoff is a quick way to sign out of a company Slack workspace at the end of t
 
 * macOS (for AppleScript)
 * Slack for Mac
-* Python 3.10+
+* Python 3.11+
 
 ### Installation
 

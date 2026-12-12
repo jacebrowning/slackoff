@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.4 (2026-12-12)
+
+- Added automation for launching Slack.
+
 ## 1.3.1 (2026-03-14)
 
 - Fixed internal tracking of Slack workspaces.
