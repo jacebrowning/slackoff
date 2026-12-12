@@ -25,15 +25,17 @@ classifiers = [
     "Operating System :: MacOS",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Communications :: Chat",
 ]
 
 [tool.poetry.dependencies]
 
-python = "^3.10"
+python = "^3.11"
 
 click = "^8.0"
 minilog = "^2.1"
@@ -68,9 +70,9 @@ mkdocs = "^1.4"
 pygments = "^2.11.1"
 
 # Tooling
-pyinstaller = "*"
+pyinstaller = { version = "*", python = "<3.16" }
 sniffer = "*"
-MacFSEvents = { version = "*", platform = "darwin" }
+MacFSEvents = { version = "*", platform = "darwin", python = "<3.13" }
 ipython = "^7.12.0"
 
 [tool.poetry.requires-plugins]

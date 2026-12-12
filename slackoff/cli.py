@@ -76,7 +76,8 @@ def main(
     explicit = bool(workspace)
     workspace = get_workspace(workspace)
 
-    if not slack.activate():
+    # --signout can succeed as a no-op when Slack isn't running (e.g. CI).
+    if not signout and not slack.activate():
         click.echo("Unable to open Slack", err=True)
         sys.exit(1)
 
